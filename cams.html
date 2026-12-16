@@ -35,7 +35,7 @@ row.innerHTML = html;
 
 var players = [], lastTime = [], lastMove = [];
 function start(i) {
-  var cam = row.children[i];
+  var cam = row.children[i]; var w = cam.querySelector('.wait'); if (w) w.style.display = 'none';
   cam.querySelector('.slot').outerHTML = '<div class="slot" id="slot' + i + '"></div>';
   lastTime[i] = -1; lastMove[i] = Date.now();
   players[i] = new YT.Player('slot' + i, {
