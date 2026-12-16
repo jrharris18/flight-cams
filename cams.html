@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Flight Tracker cams</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d121c; overflow: hidden; font-family: Arial, sans-serif; }
+  #row { display: flex; gap: 12px; height: 100%; box-sizing: border-box; padding: 12px 24px; }
+  .cam { position: relative; flex: 1; background: #000; border-radius: 8px; overflow: hidden; }
+  .cam .slot, .cam iframe { width: 100%; height: 100%; border: 0; }
+  .cam .cl { position: absolute; left: 8px; top: 8px; background: rgba(11,15,23,.8); color: #fff; font-size: 14px;
+    font-weight: 600; padding: 3px 8px; border-radius: 5px; pointer-events: none; }
+  .cam .wait { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: #5b667a; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="row"></div>
+<script>
+// Muted airport cameras. The id is the part after "v=" in a YouTube link.
+var CAMS = [
+  { label: 'LHR · London Heathrow',   id: 'SgvpyjQX_HM' },
+  { label: 'AMS · Amsterdam Schiphol', id: 'spDUpED0B8I' },
+  { label: 'LAX · Los Angeles',       id: 'KzsNnyN8D_Q' }
+];
+var STAGGER_S = 10;   // start cameras one at a time
+var STUCK_S = 90;     // restart a camera whose picture hasn't moved for this long
+
+var row = document.getElementById('row'), html = '';
+for (var i = 0; i < CAMS.length; i++) {
+  html += '<div class="cam"><div class="wait">Starting…</div><div class="slot" id="slot' + i + '"></div>' +
+          '<div class="cl">' + CAMS[i].label + '</div></div>';
+}
+row.innerHTML = html;
+
+var players = [], lastTime = [], lastMove = [];
+function start(i) {
+  var cam = row.children[i];
+  cam.querySelector('.slot').outerHTML = '<div class="slot" id="slot' + i + '"></div>';
+  lastTime[i] = -1; lastMove[i] = Date.now();
+  players[i] = new YT.Player('slot' + i, {
+    videoId: CAMS[i].id,
+    playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+    events: { onReady: function (e) { e.target.mute(); e.target.playVideo(); } }
+  });
+}
+function restart(i) {
+  try { players[i].destroy(); } catch (e) {}
+  start(i);
+}
+// Watchdog: if a camera's playback position stops moving (stuck ad, stalled stream), reload it.
+setInterval(function () {
+  for (var i = 0; i < players.length; i++) {
+    var p = players[i];
+    if (!p) continue;
+    var t = 0;
+    try { t = p.getCurrentTime ? p.getCurrentTime() : 0; } catch (e) {}
+    if (t !== lastTime[i]) { lastTime[i] = t; lastMove[i] = Date.now(); }
+    else if (Date.now() - lastMove[i] > STUCK_S * 1000) restart(i);
+  }
+}, 5000);
+
+var tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+function onYouTubeIframeAPIReady() {
+  for (var i = 0; i < CAMS.length; i++) (function (k) { setTimeout(function () { start(k); }, k * STAGGER_S * 1000); })(i);
+}
+</script>
+</body>
+</html>
