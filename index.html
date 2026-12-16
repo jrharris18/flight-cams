@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Flight Tracker cams</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d121c; overflow: hidden; font-family: Arial, sans-serif; }
+  #row { display: flex; gap: 12px; height: 100%; box-sizing: border-box; padding: 12px 24px; }
+  .cam { position: relative; flex: 1; background: #000; border-radius: 8px; overflow: hidden; }
+  .cam iframe { width: 100%; height: 100%; border: 0; }
+  .cam .cl { position: absolute; left: 8px; top: 8px; background: rgba(11,15,23,.8); color: #fff; font-size: 14px;
+    font-weight: 600; padding: 3px 8px; border-radius: 5px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="row"></div>
+<script>
+// Edit this list to change the cameras. The id is the part after "v=" in a YouTube link.
+var CAMS = [
+  { label: 'LAX · Los Angeles',       id: 'KzsNnyN8D_Q' },
+  { label: 'LAS · Las Vegas',         id: 'V7_orOtu-oo' },
+  { label: 'LHR · London Heathrow',   id: 'uDBYuEV4zjI' },
+  { label: 'AMS · Amsterdam Schiphol', id: 'spDUpED0B8I' }
+];
+var html = '';
+for (var i = 0; i < CAMS.length; i++) {
+  html += '<div class="cam"><iframe src="https://www.youtube.com/embed/' + CAMS[i].id +
+    '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3"' +
+    ' allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+    '<div class="cl">' + CAMS[i].label + '</div></div>';
+}
+document.getElementById('row').innerHTML = html;
+</script>
+</body>
+</html>
